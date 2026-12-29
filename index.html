@@ -76,22 +76,24 @@ function fit(){var s=Math.min(window.innerWidth/1200,1.3);board.style.transform=
 nums.forEach(function(n){n.addEventListener('input',function(){sum();save()});n.addEventListener('focus',function(){n.select()});n.addEventListener('blur',function(){if(n.value==='')n.value=0;sum();save()})});
 chks.forEach(function(c){c.addEventListener('change',save)});
 document.getElementById('reset').onclick=function(){if(!confirm('모든 입력을 초기화할까요?'))return;nums.forEach(function(n){n.value=0});chks.forEach(function(c){c.checked=false});restoreImgs();sum();save()};
-document.getElementById('save').onclick=function(){
+document.getElementById('save').onclick=async function(){
   if(!window.html2canvas){alert('이미지 저장 기능을 불러오지 못했어요. 화면 캡처를 이용해 주세요.');return}
   nums.forEach(function(n){n.blur()});
+  /* 화면에서 사용 중인 웹폰트가 준비된 뒤 캡처해 한글 글리프가 깨지는 현상을 방지 */
+  try{if(document.fonts&&document.fonts.ready)await document.fonts.ready}catch(e){}
   html2canvas(board,{scale:2,backgroundColor:'#f7f6f2',useCORS:true,onclone:function(d){
     var b=d.getElementById('board');
     b.style.transform='none';
     b.parentElement.style.width='1200px';
     b.parentElement.style.height='966px';
-    /* html2canvas의 세로쓰기 렌더링 오류를 피하고, 화면과 같은 세로 방향 모양을 회전 텍스트로 재현 */
+    /* 세로쓰기 대신 가로 문장을 통째로 90도 회전해 화면과 같은 방향으로 출력 */
     d.querySelectorAll('#board .ttl').forEach(function(el){
       var label=el.textContent;
       el.textContent='';
-      el.style.cssText+=';position:relative;display:block;flex:0 0 26px;width:26px;height:239px;writing-mode:horizontal-tb;text-orientation:mixed;overflow:hidden;';
+      el.style.cssText+=';position:relative;display:block;flex:0 0 26px;width:26px;min-width:26px;height:239px;writing-mode:horizontal-tb;text-orientation:mixed;overflow:visible;';
       var span=d.createElement('span');
       span.textContent=label;
-      span.style.cssText='position:absolute;display:block;left:12px;top:0;white-space:nowrap;writing-mode:horizontal-tb;text-orientation:mixed;transform:rotate(90deg);transform-origin:top left;color:#b9b3dc;font-family:SCDream,system-ui,sans-serif;font-size:12px;font-weight:300;letter-spacing:.5px;line-height:normal;';
+      span.style.cssText='position:absolute;display:block;left:26px;top:0;white-space:nowrap;writing-mode:horizontal-tb;text-orientation:mixed;transform:rotate(90deg);transform-origin:top left;color:#b9b3dc;font-family:inherit;font-size:12px;font-weight:300;letter-spacing:.5px;line-height:1.2;';
       el.appendChild(span);
     });
   }}).then(function(cv){
