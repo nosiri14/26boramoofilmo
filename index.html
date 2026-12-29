@@ -79,7 +79,22 @@ document.getElementById('reset').onclick=function(){if(!confirm('모든 입력�
 document.getElementById('save').onclick=function(){
   if(!window.html2canvas){alert('이미지 저장 기능을 불러오지 못했어요. 화면 캡처를 이용해 주세요.');return}
   nums.forEach(function(n){n.blur()});
-  html2canvas(board,{scale:2,backgroundColor:'#f7f6f2',useCORS:true,onclone:function(d){var b=d.getElementById('board');b.style.transform='none';b.parentElement.style.width='1200px';b.parentElement.style.height='966px'}}).then(function(cv){
+  html2canvas(board,{scale:2,backgroundColor:'#f7f6f2',useCORS:true,onclone:function(d){
+    var b=d.getElementById('board');
+    b.style.transform='none';
+    b.parentElement.style.width='1200px';
+    b.parentElement.style.height='966px';
+    /* html2canvas의 세로쓰기 렌더링 오류를 피하고, 화면과 같은 세로 방향 모양을 회전 텍스트로 재현 */
+    d.querySelectorAll('#board .ttl').forEach(function(el){
+      var label=el.textContent;
+      el.textContent='';
+      el.style.cssText+=';position:relative;display:block;flex:0 0 26px;width:26px;height:239px;writing-mode:horizontal-tb;text-orientation:mixed;overflow:hidden;';
+      var span=d.createElement('span');
+      span.textContent=label;
+      span.style.cssText='position:absolute;display:block;left:12px;top:0;white-space:nowrap;writing-mode:horizontal-tb;text-orientation:mixed;transform:rotate(90deg);transform-origin:top left;color:#b9b3dc;font-family:SCDream,system-ui,sans-serif;font-size:12px;font-weight:300;letter-spacing:.5px;line-height:normal;';
+      el.appendChild(span);
+    });
+  }}).then(function(cv){
     showResult(cv)
   }).catch(function(e){alert('저장에 실패했어요. 화면 캡처를 이용해 주세요.\n('+(e&&e.message||e)+')')})};
 function showResult(cv){
